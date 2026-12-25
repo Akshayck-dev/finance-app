@@ -1,6 +1,14 @@
 -- Personal Finance — Phase 3 migration.
 -- Extends the Phase 1 schema for recurring transactions, budgets and bills.
 -- Idempotent: safe to run after 001 + 002, and safe to re-run.
+-- Ordering check (2026-12-25): every table this file references — loans,
+-- categories, accounts, recurring_transactions, bill_reminders,
+-- transactions — is created in 001 (loans before transactions, fixed
+-- 2026-12-25) and repaired by 002 if needed, so no FK in this file can
+-- point at a table that does not exist yet. Run the FIXED 001, then 002,
+-- then this file, in that order, on a project that ran the broken 001.
+-- This file itself needed no logic change; it already uses
+-- ADD COLUMN IF NOT EXISTS throughout.
 -- 1. Recurring rules get start/end dates, last-generated tracking and a
 --    skipped-dates list (skipping one occurrence must never create it later).
 alter table public.recurring_transactions

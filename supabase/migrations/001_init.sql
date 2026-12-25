@@ -34,6 +34,27 @@ create table if not exists public.categories (
   archived boolean not null default false,
   created_at timestamptz not null default now()
 );
+-- loans (schema now, UI in Phase 2)
+-- NOTE: loans is created BEFORE transactions on purpose: transactions.loan_id
+-- and recurring_transactions.loan_id both reference public.loans(id), and a
+-- CREATE TABLE with a foreign key to a table that does not exist yet fails.
+-- loans only references accounts, which is already created above.
+create table if not exists public.loans (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  name text not null,
+  lender text,
+  original_amount numeric(14,2) not null,
+  remaining_balance numeric(14,2) not null,
+  interest_rate numeric(6,3),
+  monthly_emi numeric(14,2),
+  due_day int check (due_day between 1 and 31),
+  start_date date,
+  end_date date,
+  payment_account_id uuid references public.accounts(id) on delete set null,
+  status text not null default 'active' check (status in ('active','paid_off','closed')),
+  created_at timestamptz not null default now()
+);
 -- transactions (all types; loan_payment / loan_received included in schema for Phase 2)
 create table if not exists public.transactions (
   id uuid primary key default gen_random_uuid(),
@@ -54,23 +75,6 @@ create table if not exists public.transactions (
   parent_transaction_id uuid references public.transactions(id) on delete cascade,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
-);
--- loans (schema now, UI in Phase 2)
-create table if not exists public.loans (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references auth.users(id) on delete cascade,
-  name text not null,
-  lender text,
-  original_amount numeric(14,2) not null,
-  remaining_balance numeric(14,2) not null,
-  interest_rate numeric(6,3),
-  monthly_emi numeric(14,2),
-  due_day int check (due_day between 1 and 31),
-  start_date date,
-  end_date date,
-  payment_account_id uuid references public.accounts(id) on delete set null,
-  status text not null default 'active' check (status in ('active','paid_off','closed')),
-  created_at timestamptz not null default now()
 );
 -- Phase 3 tables (schema now, UI later)
 create table if not exists public.budgets (
