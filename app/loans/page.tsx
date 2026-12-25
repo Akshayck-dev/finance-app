@@ -1,11 +1,11 @@
 import Link from 'next/link';
-import { loadAll } from '../../lib/data';
+import { loadTables } from '../../lib/data';
 import { deriveLoanStats } from '../../lib/calculations';
 import { fmt } from '../../lib/types';
 import LoanForm from '../../components/LoanForm';
 export const dynamic = 'force-dynamic';
 export default async function Page() {
-  const { user, profile, accounts, transactions, loans } = await loadAll();
+  const { user, profile, accounts, transactions, loans } = await loadTables({ tables: ['profile', 'accounts', 'transactions', 'loans'] });
   if (!user) return <p className="card">Please <a className="underline text-emerald-600" href="/login">log in</a>.</p>;
   const cur = profile?.main_currency || 'INR';
   const active = loans.filter((l) => l.status === 'active');

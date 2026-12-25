@@ -1,11 +1,11 @@
-import { loadAll } from '../../lib/data';
+import { loadTables } from '../../lib/data';
 import SettingsClient from '../../components/SettingsClient';
 import CategoryManager from '../../components/CategoryManager';
 import ExportForm from '../../components/ExportForm';
 import { SUPPORTED_CURRENCIES } from '../../lib/types';
 export const dynamic = 'force-dynamic';
 export default async function Page() {
-  const { user, profile, categories } = await loadAll();
+  const { user, profile, categories } = await loadTables({ tables: ['profile', 'categories'] });
   if (!user) return <p className="card">Please <a className="underline text-emerald-600" href="/login">log in</a>.</p>;
   const cur = profile?.main_currency || 'INR';
   return (<div className="space-y-4"><h1 className="text-2xl font-bold">Settings</h1>

@@ -1,4 +1,4 @@
-import { loadAll } from '../../lib/data';
+import { loadTables } from '../../lib/data';
 import { buildBillInstances } from '../../lib/bills';
 import { deriveBalances } from '../../lib/calculations';
 import BillPayForm from '../../components/BillPayForm';
@@ -6,7 +6,7 @@ import BillReminderForm from '../../components/BillReminderForm';
 import BillsClient from '../../components/BillsClient';
 export const dynamic = 'force-dynamic';
 export default async function Page() {
-  const { user, profile, accounts, loans, transactions, billReminders, billSnoozes, categories } = await loadAll();
+  const { user, profile, accounts, loans, transactions, billReminders, billSnoozes, categories } = await loadTables({ tables: ['profile', 'accounts', 'categories', 'transactions', 'loans', 'billReminders', 'billSnoozes'] });
   if (!user) return <p className="card">Please <a className="underline text-emerald-600" href="/login">log in</a>.</p>;
   const cur = profile?.main_currency || 'INR';
   const today = new Date().toISOString().slice(0, 10);

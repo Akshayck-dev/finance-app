@@ -1,9 +1,9 @@
-import { loadAll } from '../../lib/data';
+import { loadTables } from '../../lib/data';
 import { summarizeMonth, byCategory, byAccount, budgetStatuses } from '../../lib/calculations';
 import { fmt as fmt2 } from '../../lib/types';
 export const dynamic = 'force-dynamic';
 export default async function Page({ searchParams }: { searchParams: { month?: string } }) {
-  const { user, profile, accounts, categories, transactions, budgets } = await loadAll();
+  const { user, profile, accounts, categories, transactions, budgets } = await loadTables({ tables: ['profile', 'accounts', 'categories', 'transactions', 'budgets'] });
   if (!user) return <p className="card">Please <a className="underline text-emerald-600" href="/login">log in</a>.</p>;
   const month = searchParams.month || new Date().toISOString().slice(0, 7);
   const cur = profile?.main_currency || 'INR';

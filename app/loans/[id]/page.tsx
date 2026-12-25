@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { loadAll } from '../../../lib/data';
+import { loadTables } from '../../../lib/data';
 import { deriveLoanStats } from '../../../lib/calculations';
 import { fmt } from '../../../lib/types';
 import LoanForm from '../../../components/LoanForm';
@@ -7,7 +7,7 @@ import EmiPaymentForm from '../../../components/EmiPaymentForm';
 import TxList from '../../../components/TxList';
 export const dynamic = 'force-dynamic';
 export default async function Page({ params }: { params: { id: string } }) {
-  const { user, profile, accounts, categories, transactions, loans } = await loadAll();
+  const { user, profile, accounts, categories, transactions, loans } = await loadTables({ tables: ['profile', 'accounts', 'categories', 'transactions', 'loans'] });
   if (!user) return <p className="card">Please <a className="underline text-emerald-600" href="/login">log in</a>.</p>;
   const loan = loans.find((l) => l.id === params.id);
   if (!loan) notFound();

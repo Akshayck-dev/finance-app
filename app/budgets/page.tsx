@@ -1,8 +1,8 @@
-import { loadAll } from '../../lib/data';
+import { loadTables } from '../../lib/data';
 import BudgetsClient from '../../components/BudgetsClient';
 export const dynamic = 'force-dynamic';
 export default async function Page({ searchParams }: { searchParams: { month?: string } }) {
-  const { user, profile, categories, transactions, budgets } = await loadAll();
+  const { user, profile, categories, transactions, budgets } = await loadTables({ tables: ['profile', 'categories', 'transactions', 'budgets'] });
   if (!user) return <p className="card">Please <a className="underline text-emerald-600" href="/login">log in</a>.</p>;
   const month = searchParams.month || new Date().toISOString().slice(0, 7);
   const cur = profile?.main_currency || 'INR';

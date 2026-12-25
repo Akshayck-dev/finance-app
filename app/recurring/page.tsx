@@ -1,9 +1,9 @@
-import { loadAll } from '../../lib/data';
+import { loadTables } from '../../lib/data';
 import RecurringForm, { RecurringRow } from '../../components/RecurringForm';
 import GenerateDueButton from '../../components/GenerateDueButton';
 export const dynamic = 'force-dynamic';
 export default async function Page() {
-  const { user, profile, accounts, categories, loans, recurring } = await loadAll();
+  const { user, profile, accounts, categories, loans, recurring } = await loadTables({ tables: ['profile', 'accounts', 'categories', 'loans', 'recurring'] });
   if (!user) return <p className="card">Please <a className="underline text-emerald-600" href="/login">log in</a>.</p>;
   const cur = profile?.main_currency || 'INR';
   return (<div className="space-y-4"><h1 className="text-2xl font-bold">Recurring</h1>

@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { loadAll } from '../lib/data';
+import { loadTables } from '../lib/data';
+const HOME_TABLES = ['profile', 'accounts', 'categories', 'transactions', 'loans', 'budgets', 'billReminders', 'billSnoozes'] as const;
 import { deriveBalances, deriveLoanStats, summarizeMonth, totalOwedOnCards, budgetStatuses } from '../lib/calculations';
 import { buildBillInstances } from '../lib/bills';
 import { generateDueRecurring } from '../lib/generate-recurring';
@@ -10,11 +11,11 @@ import { isSupabaseConfigured } from '../lib/supabase/client';
 export const dynamic = 'force-dynamic';
 export default async function Home() {
   if (!isSupabaseConfigured) return (<div className="card"><h1 className="text-xl font-bold">Setup needed</h1><p className="text-slate-500 mt-2">Add your Supabase URL and anon key to <code>.env.local</code> (see README), then restart. Or open <Link className="text-emerald-600 underline" href="/setup">/setup</Link>.</p></div>);
-  const first = await loadAll();
+  const first = await loadTables({ tables: [...HOME_TABLES] });
   if (!first.user) return (<div className="card text-center py-10"><h1 className="text-2xl font-bold">Personal Finance</h1><p className="text-slate-500 mt-2">See where your money comes from, where it goes, and how much you save.</p><Link href="/login" className="btn-primary block mt-6">Log in</Link><Link href="/signup" className="btn-ghost block mt-2">Create account</Link></div>);
   // Recurring transactions are generated on Home load (idempotent — never duplicated).
   const gen = await generateDueRecurring();
-  const { profile, accounts, categories, transactions, loans, budgets, billReminders, billSnoozes } = gen.generated > 0 ? await loadAll() : first;
+  const { profile, accounts, categories, transactions, loans, budgets, billReminders, billSnoozes } = gen.generated > 0 ? await loadTables({ tables: [...HOME_TABLES] }) : first;
   const month = new Date().toISOString().slice(0, 7);
   const s = summarizeMonth(transactions, month);
   const balances = deriveBalances(accounts, transactions);

@@ -1,8 +1,8 @@
-import { loadAll } from '../../../../lib/data';
+import { loadTables } from '../../../../lib/data';
 import EditTxForm from '../../../../components/EditTxForm';
 export const dynamic = 'force-dynamic';
 export default async function Page({ params }: { params: { id: string } }) {
-  const { user, profile, accounts, categories, transactions, loans } = await loadAll();
+  const { user, profile, accounts, categories, transactions, loans } = await loadTables({ tables: ['profile', 'accounts', 'categories', 'transactions', 'loans'] });
   if (!user) return <p className="card">Please log in.</p>;
   const tx = transactions.find((t) => t.id === params.id);
   if (!tx) return <p className="card">Transaction not found.</p>;
